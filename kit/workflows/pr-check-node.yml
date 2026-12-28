@@ -1,0 +1,46 @@
+name: PR check
+
+# Runs `node kit/check.js` on every pull request, so a merge never depends on a laptop's push guard.
+# The job is named "Checks pass"; the "Protect main" ruleset waits for it, and auto-merge uses it.
+# Cost: about 1 minute per push to an open pull request. Never `push` (it would run everything twice),
+# a newer push cancels the older run, drafts are skipped, no browsers. node kit/check.js enforces this.
+# Where kit.json "previewCheck" is on, the last step also opens the preview the host built (kit/guides/proof.md):
+# it waits for the host's build, up to 3 more minutes, and a broken preview fails the check.
+# No path filters on purpose: a required check that is skipped waits forever and blocks the merge.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # For the preview look only: what the host said about this commit, and its comment with the preview's address.
+  checks: read
+  statuses: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: Checks pass
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install libraries (only if the project has any)
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci --ignore-scripts
+      - name: Run every check
+        run: node kit/check.js
+      - name: Look at the preview (does nothing unless kit.json "previewCheck" is on)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node kit/live-look.js --preview --ci --pr "$PR_NUMBER" --wait 180

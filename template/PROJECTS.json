@@ -1,0 +1,4 @@
+{
+  "_what": "Your projects that use the kit, for template/fleet.js. Order matters: updates go out top to bottom and the first is the pilot. Add a project when it is created or moved onto the kit, as { \"repo\": \"account/name\" }; names only, never keys or addresses.",
+  "projects": []
+}

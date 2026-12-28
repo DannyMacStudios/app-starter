@@ -1,0 +1,30 @@
+{
+  "_what": "This project's settings, read by every kit script. Claude fills it in at kickoff; change it on purpose and log why in docs/DECISIONS.md. The kit itself (kit/, .claude/, .githooks/) is replaced by updates; this file never is.",
+  "templateRepo": "app-starter",
+  "kitVersion": "1.0.0",
+  "project": {
+    "name": "",
+    "summary": ""
+  },
+  "approach": "",
+  "stack": "node",
+  "team": false,
+  "modules": [],
+  "notTasks": [
+    "owner-step"
+  ],
+  "goLive": "after-tap",
+  "noAutoMerge": false,
+  "live": false,
+  "liveUrl": "",
+  "previewCheck": false,
+  "use": "",
+  "owner": "",
+  "onboarded": [],
+  "lastTuneUp": "",
+  "permissions": {
+    "allow": [],
+    "deny": []
+  },
+  "workflowBudget": {}
+}

@@ -1,0 +1,35 @@
+{
+  "name": "ai-call",
+  "version": 1,
+  "about": "One server-side place that talks to an AI, with plain failure codes and a daily number of turns per person.",
+  "provenIn": "a live app on Vercel and Supabase with Gemini",
+  "fits": "An app with server functions in api/ (Vercel) and Supabase sign-in",
+  "files": {
+    "files/api/_ai.js": "api/_ai.js",
+    "files/api/_auth.js": "api/_auth.js",
+    "files/supabase/ai-allowance.sql": "supabase/ai-allowance.sql",
+    "files/tools/test-ai-call.js": "tools/test-ai-call.js"
+  },
+  "env": {
+    "GEMINI_API_KEY": "Google AI Studio key: server only, on the free tier or with a spending cap",
+    "SUPABASE_URL": "the Supabase project address",
+    "SUPABASE_ANON_KEY": "Supabase's public key (used here only to check a sign-in)"
+  },
+  "check": [
+    "AI call: key stays on the server, failures handled, daily turns honoured",
+    "node",
+    [
+      "tools/test-ai-call.js"
+    ]
+  ],
+  "wire": [
+    "Write one server function per AI feature (the pattern is in the block's README.md, in the template repo): refuse anyone not signed in, take a daily turn, call ai.ask(parts, schema, shape), and turn each AiError code into a plain message with a way to carry on without the AI.",
+    "Give every answer a schema and a shape function that trims each field (ai.text).",
+    "Edit the caps in supabase/ai-allowance.sql: one line per kind of AI call.",
+    "To have the morning check test the key, add a small health address in the app that uses the key on the server (a free call, such as listing models) and a url check for it in tools/health.js. The key itself never goes into GitHub."
+  ],
+  "ownerSteps": [
+    "Make a Gemini key at Google AI Studio and add it in the host's settings as GEMINI_API_KEY. Stay on the free tier or set a spending cap first.",
+    "Run supabase/ai-allowance.sql once in the Supabase SQL editor."
+  ]
+}
